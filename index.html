@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sofra">
+<meta name="theme-color" content="#1B1611">
+<title>Sofra — Calorie Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1611;
+    --surface:#241D17;
+    --surface-2:#2E251C;
+    --line: rgba(242,233,216,0.12);
+    --line-strong: rgba(242,233,216,0.22);
+    --cream:#F2E9D8;
+    --cream-dim: rgba(242,233,216,0.62);
+    --cream-faint: rgba(242,233,216,0.38);
+    --saffron:#D4A017;
+    --saffron-soft: rgba(212,160,23,0.16);
+    --molokhia:#5C7A4F;
+    --molokhia-soft: rgba(92,122,79,0.18);
+    --brick:#B14B3A;
+    --brick-soft: rgba(177,75,58,0.18);
+    --radius: 14px;
+    --display: 'Fraunces', serif;
+    --body: 'Public Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--body);
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(212,160,23,0.06), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(92,122,79,0.08), transparent 45%);
+  }
+  ::selection{ background: var(--saffron-soft); }
+  .wrap{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 100px;
+  }
+  header.top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    margin-bottom: 22px;
+    gap: 12px;
+  }
+  .brand{ display:flex; flex-direction:column; gap:2px; }
+  .brand .eyebrow{
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--saffron); opacity:0.9;
+  }
+  .brand h1{
+    font-family: var(--display); font-weight:600; font-size: 30px; margin:0;
+    letter-spacing: -0.01em;
+  }
+  .datebar{
+    display:flex; align-items:center; gap:8px;
+    font-family: var(--mono); font-size: 13px; color: var(--cream-dim);
+  }
+  .datebar button{
+    background:none; border:1px solid var(--line-strong); color: var(--cream);
+    width:28px; height:28px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+    transition: background .15s;
+  }
+  .datebar button:hover{ background: var(--surface-2); }
+  .datebar .datelabel{ min-width: 108px; text-align:center; }
+
+  /* signature ring */
+  .dial-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    display:flex; align-items:center; gap:24px;
+    margin-bottom: 22px;
+  }
+  .dial-wrap{ position:relative; width:132px; height:132px; flex-shrink:0; }
+  .dial-wrap svg{ width:100%; height:100%; transform: rotate(-90deg); }
+  .dial-track{ fill:none; stroke: var(--line); stroke-width:8; }
+  .dial-fill{ fill:none; stroke: var(--saffron); stroke-width:8; stroke-linecap:round;
+    transition: stroke-dashoffset .5s ease, stroke .3s; }
+  .dial-center{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+  }
+  .dial-center .kcal{ font-family: var(--mono); font-size:22px; font-weight:600; line-height:1; }
+  .dial-center .of{ font-size:10px; color: var(--cream-faint); margin-top:4px; font-family: var(--mono); }
+  .dial-meta{ flex:1; display:flex; flex-direction:column; gap:10px; }
+  .dial-meta .headline{ font-family: var(--display); font-size:17px; font-weight:500; }
+  .macro-row{ display:flex; gap:16px; flex-wrap:wrap; }
+  .macro{ font-family: var(--mono); font-size:12px; color: var(--cream-dim); }
+  .macro b{ color: var(--cream); font-weight:600; }
+  .goal-edit{ display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .goal-edit input{
+    width:80px; background: var(--surface-2); border:1px solid var(--line-strong);
+    color: var(--cream); border-radius:8px; padding:5px 8px; font-family: var(--mono); font-size:12px;
+  }
+  .goal-edit button{
+    background:none; border:1px solid var(--line-strong); color: var(--cream-dim);
+    border-radius:8px; padding:5px 10px; font-size:11px; cursor:pointer; font-family:var(--body);
+  }
+  .goal-edit button:hover{ color:var(--cream); border-color: var(--saffron); }
+
+  /* add meal panel */
+  .panel{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px 20px;
+    margin-bottom: 22px;
+  }
+  .panel h2{
+    font-family: var(--display); font-weight:500; font-size:16px; margin:0 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2 .tag{
+    font-family: var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.08em;
+    color: var(--molokhia); background: var(--molokhia-soft); padding:2px 7px; border-radius:20px;
+  }
+  .searchrow{ position:relative; }
+  .searchrow input[type=text]{
+    width:100%; background: var(--surface-2); border:1px solid var(--line-strong);
+    color: var(--cream); border-radius:10px; padding:11px 14px; font-family: var(--body); font-size:14px;
+    outline:none;
+  }
+  .searchrow input[type=text]:focus{ border-color: var(--saffron); }
+  .suggestions{
+    position:absolute; top:calc(100% + 6px); left:0; right:0;
+    background: var(--surface-2); border:1px solid var(--line-strong); border-radius:10px;
+    max-height: 260px; overflow-y:auto; z-index: 20; display:none;
+  }
+  .suggestions.show{ display:block; }
+  .sugg-item{
+    padding:10px 14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid var(--line); gap:10px;
+  }
+  .sugg-item:last-child{ border-bottom:none; }
+  .sugg-item:hover{ background: rgba(242,233,216,0.05); }
+  .sugg-name{ font-size:13px; }
+  .sugg-name .ar{ color: var(--cream-faint); font-size:11px; margin-left:6px; }
+  .sugg-kcal{ font-family: var(--mono); font-size:12px; color: var(--saffron); white-space:nowrap; }
+  .sugg-empty{ padding:12px 14px; font-size:12px; color: var(--cream-dim); }
+  .sugg-ai-btn{
+    padding:10px 14px; font-size:12.5px; color: var(--saffron); cursor:pointer; text-align:left;
+    border-top:1px solid var(--line);
+  }
+  .sugg-ai-btn:hover{ background: var(--saffron-soft); }
+
+  .meal-form-row{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  select, .qty-input{
+    background: var(--surface-2); border:1px solid var(--line-strong); color: var(--cream);
+    border-radius:10px; padding:9px 12px; font-family: var(--body); font-size:13px; outline:none;
+  }
+  select:focus, .qty-input:focus{ border-color: var(--saffron); }
+  .qty-input{ width: 78px; font-family: var(--mono); border-radius:10px 0 0 10px; border-right:none; }
+  .gram-field{ display:flex; align-items:stretch; }
+  .gram-unit{
+    background: var(--surface-2); border:1px solid var(--line-strong); border-left:none;
+    color: var(--cream-dim); font-family: var(--mono); font-size:12.5px;
+    padding: 9px 10px; border-radius: 0 10px 10px 0;
+  }
+  .live-preview{
+    font-family: var(--mono); font-size:11.5px; color: var(--cream-dim); margin-top:10px; min-height:14px;
+  }
+  .live-preview b{ color: var(--saffron); }
+  .add-btn{
+    margin-left:auto;
+    background: var(--saffron); color: var(--ink); border:none; border-radius:10px;
+    padding:9px 18px; font-weight:600; font-size:13px; cursor:pointer; font-family: var(--body);
+    transition: filter .15s;
+  }
+  .add-btn:hover{ filter: brightness(1.08); }
+  .add-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .selected-food{
+    margin-top:12px; padding:10px 12px; background: var(--surface-2); border-radius:10px;
+    display:none; align-items:center; justify-content:space-between; font-size:13px;
+    border: 1px solid var(--line);
+  }
+  .selected-food.show{ display:flex; }
+  .selected-food .name{ display:flex; align-items:center; gap:8px; }
+  .selected-food .clear{ cursor:pointer; color: var(--cream-faint); font-size:16px; }
+  .ai-status{ font-family: var(--mono); font-size:11.5px; color: var(--cream-dim); margin-top:10px; display:none; }
+  .ai-status.show{ display:block; }
+
+  /* log list */
+  .log-section h2{
+    font-family: var(--display); font-weight:500; font-size:16px; margin: 0 0 12px 2px;
+  }
+  .meal-group{ margin-bottom: 18px; }
+  .meal-group-label{
+    font-family: var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.1em;
+    color: var(--cream-faint); margin: 0 0 8px 4px; display:flex; align-items:center; gap:8px;
+  }
+  .meal-group-label .line{ flex:1; height:1px; background: var(--line); }
+  .entry{
+    display:flex; align-items:center; gap:12px;
+    background: var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding: 12px 14px; margin-bottom:8px;
+  }
+  .entry .swatch{
+    width:6px; height:34px; border-radius:4px; flex-shrink:0;
+  }
+  .entry .info{ flex:1; min-width:0; }
+  .entry .info .n{ font-size:14px; font-weight:500; }
+  .entry .info .n .egy{
+    font-family: var(--mono); font-size:9.5px; color: var(--molokhia); margin-left:6px;
+    border:1px solid var(--molokhia); padding:1px 5px; border-radius:20px; vertical-align: middle;
+  }
+  .entry .info .macros{ font-family: var(--mono); font-size:11px; color: var(--cream-faint); margin-top:2px; }
+  .entry .kcal{ font-family: var(--mono); font-size:15px; font-weight:600; color: var(--saffron); white-space:nowrap; }
+  .entry .del{
+    background:none; border:none; color: var(--cream-faint); cursor:pointer; font-size:16px;
+    padding:4px 6px; line-height:1;
+  }
+  .entry .del:hover{ color: var(--brick); }
+  .empty-state{
+    text-align:center; padding: 34px 20px; color: var(--cream-faint); font-size:13px;
+    border: 1px dashed var(--line-strong); border-radius: var(--radius);
+  }
+  .empty-state .glyph{ font-size:26px; margin-bottom:8px; display:block; }
+
+  footer.note{
+    text-align:center; margin-top: 26px; font-family: var(--mono); font-size:10.5px;
+    color: var(--cream-faint);
+  }
+  .footer-actions{
+    display:flex; justify-content:center; gap:14px; margin-top:10px;
+  }
+  .footer-actions button{
+    background:none; border:1px solid var(--line-strong); color: var(--cream-dim);
+    border-radius:8px; padding:6px 12px; font-size:11px; cursor:pointer; font-family:var(--mono);
+  }
+  .footer-actions button:hover{ color:var(--cream); border-color: var(--saffron); }
+
+  .warn-banner{
+    display:none;
+    background: var(--brick-soft); border:1px solid var(--brick); color: var(--cream);
+    border-radius: var(--radius); padding: 12px 16px; font-size:12.5px; line-height:1.5;
+    margin-bottom: 18px;
+  }
+  .warn-banner.show{ display:block; }
+
+  @media (max-width: 480px){
+    .dial-card{ flex-direction:column; text-align:center; }
+    .macro-row{ justify-content:center; }
+    .add-btn{ margin-left:0; width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .dial-fill{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Sofra · سفرة</span>
+      <h1>Calorie Log</h1>
+    </div>
+    <div class="datebar">
+      <button id="prevDay" aria-label="Previous day">‹</button>
+      <span class="datelabel" id="dateLabel">Today</span>
+      <button id="nextDay" aria-label="Next day">›</button>
+    </div>
+  </header>
+
+  <div class="warn-banner" id="storageWarning">
+    ⚠ This browser isn't saving data between visits — your log may disappear when you close the page.
+    This usually means <b>Private Browsing</b> is on, or <b>Settings → Safari → Advanced → Block All Cookies</b>
+    is enabled. Turn those off, then reload this page from the same link or Home Screen icon each time.
+  </div>
+
+  <div class="dial-card">
+    <div class="dial-wrap">
+      <svg viewBox="0 0 132 132">
+        <circle class="dial-track" cx="66" cy="66" r="56"></circle>
+        <circle class="dial-fill" id="dialFill" cx="66" cy="66" r="56" stroke-dasharray="351.86" stroke-dashoffset="351.86"></circle>
+      </svg>
+      <div class="dial-center">
+        <div class="kcal" id="kcalTotal">0</div>
+        <div class="of" id="kcalOf">of 2000 kcal</div>
+      </div>
+    </div>
+    <div class="dial-meta">
+      <div class="headline" id="dialHeadline">Log your first meal</div>
+      <div class="macro-row">
+        <span class="macro">Protein <b id="pTotal">0</b>g</span>
+        <span class="macro">Carbs <b id="cTotal">0</b>g</span>
+        <span class="macro">Fat <b id="fTotal">0</b>g</span>
+      </div>
+      <div class="goal-edit">
+        <span class="macro">Daily goal</span>
+        <input type="number" id="goalInput" min="800" step="50" value="2000">
+        <button id="saveGoal">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Add a meal <span class="tag">egyptian db + ai</span></h2>
+    <div class="searchrow">
+      <input type="text" id="foodSearch" placeholder="Type a food — koshari, ful medames, grilled chicken…" autocomplete="off">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+    <div class="selected-food" id="selectedFood">
+      <div class="name"><span id="selFoodName"></span></div>
+      <span class="clear" id="clearSel">✕</span>
+    </div>
+    <div class="ai-status" id="aiStatus"></div>
+    <div class="meal-form-row">
+      <select id="mealType">
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+        <option value="Snack">Snack</option>
+      </select>
+      <div class="gram-field">
+        <input type="number" class="qty-input" id="gramsInput" value="100" min="1" step="5" title="Weight in grams">
+        <span class="gram-unit">g</span>
+      </div>
+      <button class="add-btn" id="addBtn" disabled>Add to log</button>
+    </div>
+    <div class="live-preview" id="livePreview"></div>
+  </div>
+
+  <div class="log-section">
+    <h2>Today's meals</h2>
+    <div id="logContainer"></div>
+  </div>
+
+  <footer class="note">stored privately on this device · not medical advice
+    <div class="footer-actions">
+      <button id="exportBtn">↓ Export backup</button>
+      <label style="display:inline-block">
+        <input type="file" id="importFile" accept="application/json" style="display:none">
+        <button id="importBtn" type="button">↑ Restore backup</button>
+      </label>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+
+  // Storage adapter: uses Claude's artifact storage when available (syncs via
+  // Claude account across devices). Falls back to the browser's localStorage
+  // when running as a standalone hosted website (per-browser, not cross-device).
+  var storage = (typeof window.storage !== 'undefined' && window.storage) ? window.storage : {
+    get: function(key){
+      return new Promise(function(resolve, reject){
+        var v = localStorage.getItem('sofra:' + key);
+        if(v === null){ reject(new Error('not found')); return; }
+        resolve({ key: key, value: v, shared: false });
+      });
+    },
+    set: function(key, value){
+      return new Promise(function(resolve){
+        localStorage.setItem('sofra:' + key, value);
+        resolve({ key: key, value: value, shared: false });
+      });
+    },
+    delete: function(key){
+      return new Promise(function(resolve){
+        localStorage.removeItem('sofra:' + key);
+        resolve({ key: key, deleted: true, shared: false });
+      });
+    }
+  };
+  var usingLocalStorageFallback = !(typeof window.storage !== 'undefined' && window.storage);
+
+  // Detect Private Browsing / blocked storage: write then immediately read
+  // back a marker. If it doesn't survive, warn the user instead of silently
+  // losing their data.
+  function checkStoragePersistence(){
+    if(!usingLocalStorageFallback) return true;
+    try{
+      localStorage.setItem('sofra:__test__', '1');
+      var ok = localStorage.getItem('sofra:__test__') === '1';
+      localStorage.removeItem('sofra:__test__');
+      return ok;
+    }catch(e){
+      return false;
+    }
+  }
+
+  // ---------- Egyptian + general food database ----------
+  var FOODS = [
+    // Egyptian staples
+    {name:"Koshari", ar:"كشري", kcal:450, p:14, c:82, f:9, serving:"1 bowl (~350g)", grams:350, egy:true},
+    {name:"Ful medames", ar:"فول مدمس", kcal:340, p:16, c:44, f:11, serving:"1 bowl with oil", grams:250, egy:true},
+    {name:"Ta'meya (falafel)", ar:"طعمية", kcal:250, p:10, c:24, f:13, serving:"4 pieces", grams:120, egy:true},
+    {name:"Molokhia with rice", ar:"ملوخية بالأرز", kcal:400, p:18, c:52, f:13, serving:"1 plate", grams:400, egy:true},
+    {name:"Mahshi (stuffed vegetables)", ar:"محشي", kcal:300, p:7, c:45, f:11, serving:"4 pieces", grams:300, egy:true},
+    {name:"Kebda eskandarani (liver)", ar:"كبدة اسكندراني", kcal:350, p:26, c:20, f:18, serving:"1 sandwich", grams:200, egy:true},
+    {name:"Hawawshi", ar:"حواوشي", kcal:520, p:24, c:46, f:26, serving:"1 sandwich", grams:250, egy:true},
+    {name:"Feteer meshaltet (plain)", ar:"فطير مشلتت", kcal:310, p:6, c:36, f:16, serving:"1 slice", grams:120, egy:true},
+    {name:"Roz bel laban (rice pudding)", ar:"رز بلبن", kcal:250, p:7, c:40, f:7, serving:"1 cup", grams:245, egy:true},
+    {name:"Om Ali", ar:"أم علي", kcal:460, p:9, c:48, f:26, serving:"1 bowl", grams:250, egy:true},
+    {name:"Shawarma sandwich (chicken)", ar:"شاورما فراخ", kcal:450, p:28, c:38, f:20, serving:"1 sandwich", grams:250, egy:true},
+    {name:"Baba ghanoug", ar:"بابا غنوج", kcal:120, p:2, c:9, f:9, serving:"1/2 cup", grams:120, egy:true},
+    {name:"Fattah", ar:"فتة", kcal:600, p:28, c:64, f:24, serving:"1 plate", grams:400, egy:true},
+    {name:"Sayadeya (fish with rice)", ar:"صيادية", kcal:500, p:30, c:58, f:14, serving:"1 plate", grams:350, egy:true},
+    {name:"Baladi bread", ar:"عيش بلدي", kcal:150, p:5, c:30, f:1, serving:"1 loaf", grams:90, egy:true},
+    {name:"Kunafa", ar:"كنافة", kcal:400, p:6, c:50, f:20, serving:"1 slice", grams:150, egy:true},
+    {name:"Basbousa", ar:"بسبوسة", kcal:260, p:4, c:38, f:11, serving:"1 piece", grams:80, egy:true},
+    {name:"Egyptian white rice", ar:"أرز أبيض", kcal:205, p:4, c:45, f:0.5, serving:"1 cup cooked", grams:195, egy:true},
+    {name:"Bamia (okra stew)", ar:"بامية", kcal:250, p:8, c:22, f:15, serving:"1 plate", grams:300, egy:true},
+    {name:"Molokhia bel farkha (with chicken)", ar:"ملوخية بالفراخ", kcal:480, p:32, c:36, f:22, serving:"1 plate", grams:450, egy:true},
+    {name:"Grilled kofta", ar:"كفتة مشوية", kcal:330, p:24, c:6, f:24, serving:"4 skewers", grams:200, egy:true},
+    {name:"Torly (mixed vegetable stew)", ar:"طرلي", kcal:220, p:5, c:24, f:12, serving:"1 plate", grams:300, egy:true},
+    {name:"Ruz me'ammar", ar:"رز معمر", kcal:310, p:7, c:48, f:9, serving:"1 bowl", grams:200, egy:true},
+    {name:"Sambousek (fried, meat)", ar:"سمبوسك", kcal:220, p:8, c:20, f:12, serving:"3 pieces", grams:90, egy:true},
+    {name:"Konafa asabe (finger kunafa)", ar:"كنافة أصابع", kcal:340, p:5, c:40, f:18, serving:"3 pieces", grams:90, egy:true},
+    // General / global foods
+    {name:"Boiled egg", kcal:78, p:6, c:0.6, f:5, serving:"1 large egg", grams:50},
+    {name:"Grilled chicken breast", kcal:284, p:53, c:0, f:6, serving:"200g", grams:200},
+    {name:"White rice, cooked", kcal:205, p:4, c:45, f:0.5, serving:"1 cup", grams:195},
+    {name:"Banana", kcal:105, p:1, c:27, f:0.4, serving:"1 medium", grams:118},
+    {name:"Apple", kcal:95, p:0.5, c:25, f:0.3, serving:"1 medium", grams:182},
+    {name:"Whole milk", kcal:150, p:8, c:12, f:8, serving:"1 cup (240ml)", grams:240},
+    {name:"Greek yogurt, plain", kcal:130, p:12, c:9, f:5, serving:"1 cup", grams:245},
+    {name:"Oatmeal, cooked", kcal:158, p:6, c:27, f:3, serving:"1 cup", grams:234},
+    {name:"Salad, mixed greens with olive oil", kcal:150, p:2, c:8, f:13, serving:"1 bowl", grams:150},
+    {name:"Pasta, cooked", kcal:220, p:8, c:43, f:1.3, serving:"1 cup", grams:140},
+    {name:"Almonds", kcal:164, p:6, c:6, f:14, serving:"1 oz (23 nuts)", grams:28},
+    {name:"Orange juice", kcal:110, p:2, c:26, f:0.5, serving:"1 cup", grams:248},
+    {name:"Grilled fish fillet", kcal:206, p:38, c:0, f:5, serving:"200g", grams:200},
+    {name:"Black coffee", kcal:2, p:0.3, c:0, f:0, serving:"1 cup", grams:240},
+    {name:"Tea with sugar", kcal:40, p:0, c:10, f:0, serving:"1 cup", grams:240}
+  ];
+
+  var CUSTOM_FOODS = {}; // ai-fetched foods, cached by lowercase name
+
+  // ---------- state ----------
+  var state = {
+    date: todayStr(),
+    goal: 2000,
+    entries: [], // {id, name, ar, egy, kcal, p, c, f, qty, mealType}
+    selectedFood: null
+  };
+
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+  function fmtDateLabel(str){
+    var today = todayStr();
+    if(str === today) return "Today";
+    var d = new Date(str + 'T00:00:00');
+    var y = new Date(); y.setDate(y.getDate()-1);
+    var yStr = y.getFullYear()+'-'+pad(y.getMonth()+1)+'-'+pad(y.getDate());
+    if(str === yStr) return "Yesterday";
+    return d.toLocaleDateString(undefined, {month:'short', day:'numeric'});
+  }
+  function shiftDate(str, delta){
+    var d = new Date(str + 'T00:00:00');
+    d.setDate(d.getDate()+delta);
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+
+  // ---------- storage ----------
+  async function loadGoal(){
+    try{
+      var r = await storage.get('goal', false);
+      if(r && r.value) state.goal = parseInt(r.value, 10) || 2000;
+    }catch(e){ /* no goal saved yet */ }
+  }
+  async function saveGoal(){
+    try{ await storage.set('goal', String(state.goal), false); }catch(e){}
+  }
+  async function loadCustomFoods(){
+    try{
+      var r = await storage.get('customFoods', false);
+      if(r && r.value) CUSTOM_FOODS = JSON.parse(r.value);
+    }catch(e){ CUSTOM_FOODS = {}; }
+  }
+  async function saveCustomFoods(){
+    try{ await storage.set('customFoods', JSON.stringify(CUSTOM_FOODS), false); }catch(e){}
+  }
+  async function loadEntries(){
+    try{
+      var r = await storage.get('entries:' + state.date, false);
+      state.entries = r && r.value ? JSON.parse(r.value) : [];
+    }catch(e){ state.entries = []; }
+  }
+  async function saveEntries(){
+    try{ await storage.set('entries:' + state.date, JSON.stringify(state.entries), false); }
+    catch(e){ console.error('save failed', e); }
+  }
+
+  // ---------- rendering ----------
+  var dialCircumference = 2 * Math.PI * 56;
+
+  function render(){
+    document.getElementById('dateLabel').textContent = fmtDateLabel(state.date);
+    document.getElementById('goalInput').value = state.goal;
+
+    var totals = state.entries.reduce(function(acc, e){
+      acc.kcal += e.kcal;
+      acc.p += e.p;
+      acc.c += e.c;
+      acc.f += e.f;
+      return acc;
+    }, {kcal:0, p:0, c:0, f:0});
+
+    document.getElementById('kcalTotal').textContent = Math.round(totals.kcal);
+    document.getElementById('kcalOf').textContent = 'of ' + state.goal + ' kcal';
+    document.getElementById('pTotal').textContent = Math.round(totals.p);
+    document.getElementById('cTotal').textContent = Math.round(totals.c);
+    document.getElementById('fTotal').textContent = Math.round(totals.f);
+
+    var pct = Math.max(0, Math.min(1, totals.kcal / state.goal));
+    var offset = dialCircumference * (1 - pct);
+    var fill = document.getElementById('dialFill');
+    fill.setAttribute('stroke-dashoffset', offset);
+    fill.style.stroke = totals.kcal > state.goal ? 'var(--brick)' : 'var(--saffron)';
+
+    var headline = document.getElementById('dialHeadline');
+    if(state.entries.length === 0){
+      headline.textContent = "Log your first meal";
+    } else if(totals.kcal > state.goal){
+      headline.textContent = Math.round(totals.kcal - state.goal) + " kcal over today's goal";
+    } else {
+      headline.textContent = Math.round(state.goal - totals.kcal) + " kcal remaining today";
+    }
+
+    renderLog();
+  }
+
+  function renderLog(){
+    var container = document.getElementById('logContainer');
+    container.innerHTML = '';
+    if(state.entries.length === 0){
+      container.innerHTML = '<div class="empty-state"><span class="glyph">◐</span>No meals logged for this day yet.</div>';
+      return;
+    }
+    var order = ['Breakfast','Lunch','Dinner','Snack'];
+    var groups = {};
+    state.entries.forEach(function(e){
+      (groups[e.mealType] = groups[e.mealType] || []).push(e);
+    });
+    order.forEach(function(mt){
+      if(!groups[mt]) return;
+      var groupDiv = document.createElement('div');
+      groupDiv.className = 'meal-group';
+      var groupKcal = groups[mt].reduce(function(s,e){ return s + e.kcal; }, 0);
+      groupDiv.innerHTML = '<div class="meal-group-label">' + mt + '<span class="line"></span>' +
+        '<span>' + Math.round(groupKcal) + ' kcal</span></div>';
+      groups[mt].forEach(function(e){
+        var swatchColor = e.egy ? 'var(--molokhia)' : 'var(--saffron)';
+        var el = document.createElement('div');
+        el.className = 'entry';
+        el.innerHTML =
+          '<div class="swatch" style="background:' + swatchColor + '"></div>' +
+          '<div class="info">' +
+            '<div class="n">' + escapeHtml(e.name) + ' <span style="color:var(--cream-faint);font-size:11px">' + (e.grams || '') + 'g</span>' +
+              (e.egy ? '<span class="egy">EGY</span>' : '') +
+            '</div>' +
+            '<div class="macros">P ' + Math.round(e.p) + 'g · C ' + Math.round(e.c) + 'g · F ' + Math.round(e.f) + 'g</div>' +
+          '</div>' +
+          '<div class="kcal">' + Math.round(e.kcal) + '</div>' +
+          '<button class="del" data-id="' + e.id + '" aria-label="Remove">✕</button>';
+        groupDiv.appendChild(el);
+      });
+      container.appendChild(groupDiv);
+    });
+
+    container.querySelectorAll('.del').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.getAttribute('data-id');
+        state.entries = state.entries.filter(function(e){ return e.id !== id; });
+        saveEntries();
+        render();
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ---------- search & AI estimation ----------
+  var searchInput = document.getElementById('foodSearch');
+  var suggBox = document.getElementById('suggestions');
+  var addBtn = document.getElementById('addBtn');
+  var selectedFoodBox = document.getElementById('selectedFood');
+  var aiStatus = document.getElementById('aiStatus');
+
+  function allFoods(){
+    var custom = Object.keys(CUSTOM_FOODS).map(function(k){ return CUSTOM_FOODS[k]; });
+    return FOODS.concat(custom);
+  }
+
+  function showSuggestions(query){
+    var q = query.trim().toLowerCase();
+    if(!q){ suggBox.classList.remove('show'); return; }
+    var matches = allFoods().filter(function(f){
+      return f.name.toLowerCase().indexOf(q) !== -1 || (f.ar && f.ar.indexOf(q) !== -1);
+    }).slice(0, 8);
+
+    suggBox.innerHTML = '';
+    if(matches.length === 0){
+      suggBox.innerHTML = '<div class="sugg-empty">No match in the database.</div>' +
+        '<div class="sugg-ai-btn" id="aiEstimateBtn">✦ Estimate "' + escapeHtml(query) + '" with AI</div>';
+    } else {
+      matches.forEach(function(f){
+        var row = document.createElement('div');
+        row.className = 'sugg-item';
+        row.innerHTML = '<span class="sugg-name">' + escapeHtml(f.name) +
+          (f.ar ? '<span class="ar">' + f.ar + '</span>' : '') + '</span>' +
+          '<span class="sugg-kcal">' + f.kcal + ' kcal</span>';
+        row.addEventListener('click', function(){ selectFood(f); });
+        suggBox.appendChild(row);
+      });
+      var aiRow = document.createElement('div');
+      aiRow.className = 'sugg-ai-btn';
+      aiRow.id = 'aiEstimateBtn';
+      aiRow.textContent = '✦ Not it? Estimate "' + query + '" with AI instead';
+      suggBox.appendChild(aiRow);
+    }
+    suggBox.classList.add('show');
+
+    var aiBtn = document.getElementById('aiEstimateBtn');
+    if(aiBtn){
+      aiBtn.addEventListener('click', function(){ estimateWithAI(query); });
+    }
+  }
+
+  function selectFood(f){
+    state.selectedFood = f;
+    searchInput.value = f.name;
+    suggBox.classList.remove('show');
+    selectedFoodBox.classList.add('show');
+    document.getElementById('selFoodName').textContent = f.name + ' — ' + f.kcal + ' kcal / ' + f.serving;
+    addBtn.disabled = false;
+    aiStatus.classList.remove('show');
+    var gramsInput = document.getElementById('gramsInput');
+    gramsInput.value = f.grams || 100;
+    updateLivePreview();
+  }
+
+  function updateLivePreview(){
+    var preview = document.getElementById('livePreview');
+    var f = state.selectedFood;
+    var gramsInput = document.getElementById('gramsInput');
+    var grams = parseFloat(gramsInput.value);
+    if(!f || !grams || grams <= 0){ preview.textContent = ''; return; }
+    var baseGrams = f.grams || 100;
+    var mult = grams / baseGrams;
+    var kcal = Math.round(f.kcal * mult);
+    var p = Math.round(f.p * mult);
+    var c = Math.round(f.c * mult);
+    var fat = Math.round(f.f * mult);
+    preview.innerHTML = grams + 'g ≈ <b>' + kcal + ' kcal</b> · P ' + p + 'g · C ' + c + 'g · F ' + fat + 'g';
+  }
+  document.getElementById('gramsInput').addEventListener('input', updateLivePreview);
+
+  document.getElementById('clearSel').addEventListener('click', function(){
+    state.selectedFood = null;
+    selectedFoodBox.classList.remove('show');
+    addBtn.disabled = true;
+    searchInput.value = '';
+    searchInput.focus();
+  });
+
+  searchInput.addEventListener('input', function(){
+    state.selectedFood = null;
+    addBtn.disabled = true;
+    selectedFoodBox.classList.remove('show');
+    showSuggestions(searchInput.value);
+  });
+
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.searchrow')) suggBox.classList.remove('show');
+  });
+
+  async function estimateWithAI(query){
+    if(!query || !query.trim()) return;
+    suggBox.classList.remove('show');
+    aiStatus.textContent = '✦ Estimating "' + query + '" from trusted nutrition data…';
+    aiStatus.classList.add('show');
+    addBtn.disabled = true;
+
+    var prompt = 'You are a nutrition estimation assistant. Give a realistic calorie and macro estimate ' +
+      'for the food described, using standard nutrition references (USDA-style data, and for Egyptian/' +
+      'Middle Eastern dishes use typical home-cooking recipes). Food: "' + query + '". ' +
+      'Respond with ONLY a raw JSON object, no markdown, no commentary, in exactly this shape: ' +
+      '{"name": "Clean food name", "arabic_name_or_null": null, "kcal": number, "protein_g": number, ' +
+      '"carbs_g": number, "fat_g": number, "serving_label": "e.g. 1 plate (250g)", "serving_weight_g": number, ' +
+      '"is_egyptian_dish": boolean}. ' +
+      'All numeric values (kcal, protein_g, carbs_g, fat_g) are for a serving weighing exactly serving_weight_g grams.';
+
+    try{
+      var response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      var data = await response.json();
+      var textBlock = (data.content || []).find(function(b){ return b.type === 'text'; });
+      var raw = textBlock ? textBlock.text : '';
+      var clean = raw.replace(/```json|```/g, '').trim();
+      var parsed = JSON.parse(clean);
+
+      var food = {
+        name: parsed.name || query,
+        ar: parsed.arabic_name_or_null || undefined,
+        kcal: Math.round(parsed.kcal) || 0,
+        p: Math.round(parsed.protein_g) || 0,
+        c: Math.round(parsed.carbs_g) || 0,
+        f: Math.round(parsed.fat_g) || 0,
+        serving: parsed.serving_label || '1 serving',
+        grams: Math.round(parsed.serving_weight_g) || 100,
+        egy: !!parsed.is_egyptian_dish,
+        ai: true
+      };
+
+      CUSTOM_FOODS[food.name.toLowerCase()] = food;
+      saveCustomFoods();
+
+      aiStatus.textContent = '✓ Estimated — added to your food list for next time.';
+      selectFood(food);
+    }catch(err){
+      console.error(err);
+      aiStatus.textContent = '⚠ Could not reach the estimator. Try a more common food name, or check your connection.';
+    }
+  }
+
+  // ---------- add to log ----------
+  addBtn.addEventListener('click', function(){
+    if(!state.selectedFood) return;
+    var f = state.selectedFood;
+    var grams = parseFloat(document.getElementById('gramsInput').value) || (f.grams || 100);
+    var baseGrams = f.grams || 100;
+    var mult = grams / baseGrams;
+    state.entries.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      name: f.name,
+      ar: f.ar || null,
+      egy: !!f.egy,
+      grams: grams,
+      kcal: f.kcal * mult, p: f.p * mult, c: f.c * mult, f: f.f * mult,
+      mealType: document.getElementById('mealType').value
+    });
+    saveEntries();
+    render();
+
+    // reset form
+    state.selectedFood = null;
+    searchInput.value = '';
+    selectedFoodBox.classList.remove('show');
+    aiStatus.classList.remove('show');
+    document.getElementById('gramsInput').value = 100;
+    document.getElementById('livePreview').textContent = '';
+    addBtn.disabled = true;
+  });
+
+  // ---------- date nav ----------
+  document.getElementById('prevDay').addEventListener('click', async function(){
+    state.date = shiftDate(state.date, -1);
+    await loadEntries();
+    render();
+  });
+  document.getElementById('nextDay').addEventListener('click', async function(){
+    state.date = shiftDate(state.date, 1);
+    await loadEntries();
+    render();
+  });
+
+  document.getElementById('saveGoal').addEventListener('click', function(){
+    var v = parseInt(document.getElementById('goalInput').value, 10);
+    if(v && v > 0){
+      state.goal = v;
+      saveGoal();
+      render();
+    }
+  });
+
+  // ---------- backup / restore ----------
+  async function collectAllEntries(){
+    var entries = {};
+    if(usingLocalStorageFallback){
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('sofra:entries:') === 0){
+          var dateKey = k.slice('sofra:entries:'.length);
+          try{ entries[dateKey] = JSON.parse(localStorage.getItem(k)); }catch(e){}
+        }
+      }
+    } else if(typeof storage.list === 'function'){
+      try{
+        var listRes = await storage.list('entries:', false);
+        if(listRes && listRes.keys){
+          for(var j=0;j<listRes.keys.length;j++){
+            var key = listRes.keys[j];
+            try{
+              var r = await storage.get(key, false);
+              if(r) entries[key.slice('entries:'.length)] = JSON.parse(r.value);
+            }catch(e){}
+          }
+        }
+      }catch(e){}
+    }
+    if(Object.keys(entries).length === 0){
+      entries[state.date] = state.entries;
+    }
+    return entries;
+  }
+
+  async function exportBackup(){
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      goal: state.goal,
+      customFoods: CUSTOM_FOODS,
+      entries: await collectAllEntries()
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'sofra-backup-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  async function importBackup(file){
+    var text = await file.text();
+    var data;
+    try{ data = JSON.parse(text); }catch(e){ alert('That file is not a valid Sofra backup.'); return; }
+
+    if(data.goal){ state.goal = data.goal; await saveGoal(); }
+    if(data.customFoods){
+      CUSTOM_FOODS = Object.assign({}, CUSTOM_FOODS, data.customFoods);
+      await saveCustomFoods();
+    }
+    if(data.entries){
+      for(var dateKey in data.entries){
+        if(!data.entries.hasOwnProperty(dateKey)) continue;
+        try{ await storage.set('entries:' + dateKey, JSON.stringify(data.entries[dateKey]), false); }catch(e){}
+      }
+    }
+    await loadEntries();
+    render();
+    alert('Backup restored.');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(file) importBackup(file);
+    e.target.value = '';
+  });
+
+  // ---------- init ----------
+  async function init(){
+    if(!checkStoragePersistence()){
+      document.getElementById('storageWarning').classList.add('show');
+    }
+    await Promise.all([loadGoal(), loadCustomFoods()]);
+    await loadEntries();
+    render();
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>
